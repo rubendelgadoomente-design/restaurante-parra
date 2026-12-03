@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { ArrowRight, Flame, Beef, UtensilsCrossed, Star, Mountain, Castle, Clock, CalendarCheck, ShieldCheck, Phone } from 'lucide-react'
 import ReservationButton from '@/components/ReservationButton'
-import { SITE } from '@/lib/site'
+import { SITE, VALORACION } from '@/lib/site'
 import { RECORRIDO, COMEDORES } from '@/lib/galeria'
 
 export default function Home() {
@@ -49,17 +49,19 @@ export default function Home() {
             </a>
           </div>
 
-          {/* Social Proof integrado */}
+          {/* Valoración de Google (texto sobrio, sin widgets ni sellos de terceros) */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-xs text-zinc-400">
-            <div className="flex items-center gap-1.5 flex-wrap justify-center">
-              <div className="flex text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={14} fill="currentColor" />
-                ))}
-              </div>
-              <span className="font-semibold text-white">4.5/5</span>
-              <span>(Más de 1.800 reseñas en Google)</span>
-            </div>
+            <a
+              href={VALORACION.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 hover:text-white transition"
+            >
+              <Star size={14} fill="currentColor" className="text-amber-400" aria-hidden="true" />
+              <span>
+                <span className="font-semibold text-white">{VALORACION.nota} en Google</span> · más de {VALORACION.resenas} reseñas
+              </span>
+            </a>
             <span className="hidden sm:inline text-zinc-600">•</span>
             <span className="text-zinc-400">{SITE.calle}</span>
           </div>
@@ -78,7 +80,7 @@ export default function Home() {
             <p className="text-xs text-zinc-600 uppercase tracking-wider">Ternera Sierra de Guadarrama</p>
           </div>
           <div className="space-y-0.5">
-            <p className="text-2xl md:text-3xl font-serif font-bold text-amber-900">1.800+</p>
+            <p className="text-2xl md:text-3xl font-serif font-bold text-amber-900">{VALORACION.resenas}+</p>
             <p className="text-xs text-zinc-600 uppercase tracking-wider">Opiniones en Google</p>
           </div>
           <div className="space-y-0.5">

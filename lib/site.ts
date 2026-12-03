@@ -20,6 +20,8 @@ export const SITE = {
   email: 'restparra.manzanares@gmail.com',
   desde: 1973,
   // Ficha de Google consultada el 22/10/2026: 4,5 con 1.886 reseñas.
+  // En la web se muestra redondeado hacia abajo ("4,5 en Google · más de 1.800 reseñas")
+  // para que no quede desfasado. Sin sellos de terceros (Restaurant Guru, etc.) ni widgets externos.
   valoracion: { nota: 4.5, resenas: 1886 },
   instagram: 'https://www.instagram.com/parra_restaurante_manzanares/',
   // Número de WhatsApp para reservas o consultas de grupo (por defecto null hasta confirmar con Parra).
@@ -40,6 +42,15 @@ export const SITE = {
   googleMapsUrl: 'https://maps.google.com/?q=Restaurante+Parra+Manzanares+el+Real',
   // Coordenadas aproximadas (las del mapa embebido). VERIFICAR.
   geo: { lat: 40.728, lng: -3.8654 },
+}
+
+// Texto de la valoración de Google: nota con coma y reseñas redondeadas hacia abajo a la centena.
+// (toLocaleString('es-ES') no pone el punto en números de 4 cifras, por eso se formatea a mano.)
+const resenasRedondeadas = Math.floor(SITE.valoracion.resenas / 100) * 100
+export const VALORACION = {
+  nota: SITE.valoracion.nota.toString().replace('.', ','),
+  resenas: resenasRedondeadas.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'),
+  url: SITE.googleMapsUrl,
 }
 
 export type Turno = { abre: string; cierra: string }
