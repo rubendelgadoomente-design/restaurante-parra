@@ -2,11 +2,12 @@ import Image from 'next/image'
 import { getMenu, MENU_ES_EJEMPLO, CARTA_ACTUALIZADA } from '@/lib/menu'
 import { PLATOS_DESTACADOS } from '@/lib/destacados'
 import MenuExplorer from '@/components/MenuExplorer'
+import { CARTA_VINOS } from '@/lib/vinos'
 
 export const metadata = {
   title: 'Carta: carnes de Guadarrama, arroces y cocina castellana',
   alternates: { canonical: '/carta' },
-  description: 'Descubre nuestra propuesta gastronómica. Carnes de la Sierra de Guadarrama, arroces por encargo, raciones y postres caseros desde 1973.',
+  description: 'Descubre nuestra propuesta gastronómica. Carnes de la Sierra de Guadarrama, arroces por encargo, raciones, postres caseros y carta de vinos desde 1973.',
 }
 
 export default async function CartaPage() {
@@ -85,6 +86,56 @@ export default async function CartaPage() {
 
         {/* Explorador de carta interactivo */}
         <MenuExplorer initialItems={menuItems} />
+
+        {/* Bodega: carta de vinos (lib/vinos.ts). Va aparte de la carta para no mezclarse con sus filtros. */}
+        {CARTA_VINOS.length > 0 && (
+          <section id="vinos" className="scroll-mt-24 space-y-8">
+            <div className="text-center space-y-1">
+              <h2 className="font-serif text-2xl md:text-3xl font-bold text-zinc-900">Bodega</h2>
+              <p className="text-sm text-zinc-500">Nuestra carta de vinos</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              {CARTA_VINOS.map((grupo) => (
+                <div key={grupo.titulo} className="bg-white rounded-lg border border-gray-200/80 shadow-sm p-5 space-y-4">
+                  <div className="flex items-baseline justify-between border-b border-amber-600/30 pb-2">
+                    <h3 className="font-serif text-xl font-bold text-amber-950">{grupo.titulo}</h3>
+                    <div className="flex gap-4 text-[11px] uppercase tracking-wider text-zinc-500">
+                      <span className="w-16 text-right">Botella</span>
+                      <span className="w-12 text-right">Copa</span>
+                    </div>
+                  </div>
+                  {grupo.subgrupos.map((sub, i) => (
+                    <div key={sub.titulo ?? i} className="space-y-2">
+                      {sub.titulo && (
+                        <h4 className="text-xs font-bold uppercase tracking-widest text-amber-800">{sub.titulo}</h4>
+                      )}
+                      <ul className="space-y-2">
+                        {sub.vinos.map((vino) => (
+                          <li key={vino.nombre + (vino.zona ?? '')} className="flex items-baseline justify-between gap-3 text-sm">
+                            <div className="min-w-0">
+                              <span className="text-zinc-900">
+                                {vino.zona && <span className="text-zinc-500">{vino.zona}: </span>}
+                                {vino.nombre}
+                              </span>
+                              {vino.media && (
+                                <span className="block text-xs text-zinc-500">Media botella (3/8): {vino.media}</span>
+                              )}
+                            </div>
+                            <div className="flex gap-4 shrink-0 font-serif font-bold text-amber-950 tabular-nums">
+                              <span className="w-16 text-right">{vino.botella}</span>
+                              <span className="w-12 text-right text-zinc-700">{vino.copa ?? '–'}</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-zinc-500 text-center">Todos nuestros vinos contienen sulfitos.</p>
+          </section>
+        )}
 
         <div className="text-xs text-zinc-500 space-y-1 text-center max-w-2xl mx-auto">
           <p>
