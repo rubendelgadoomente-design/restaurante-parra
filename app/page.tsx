@@ -3,6 +3,10 @@ import { ArrowRight, Flame, Beef, UtensilsCrossed, Star, Mountain, Castle, Clock
 import ReservationButton from '@/components/ReservationButton'
 import { SITE, VALORACION } from '@/lib/site'
 import { RECORRIDO, COMEDORES } from '@/lib/galeria'
+import MenuDelDia from '@/components/MenuDelDia'
+
+// La portada enseña el menú del día: se regenera al publicarlo y, como mucho, cada 5 minutos.
+export const revalidate = 300
 
 export default function Home() {
   return (
@@ -87,6 +91,22 @@ export default function Home() {
             <p className="text-2xl md:text-3xl font-serif font-bold text-amber-900">8:00</p>
             <p className="text-xs text-zinc-600 uppercase tracking-wider">Abrimos para desayunar</p>
           </div>
+        </div>
+      </section>
+
+      {/* 2b. MENÚ DEL DÍA (lo sube el restaurante en /subir-menu) */}
+      <section id="menu-del-dia" className="py-16 px-4 bg-[#f6f2ea] border-b border-amber-900/10">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-800">De martes a viernes</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold">Menú del día</h2>
+          </div>
+          <MenuDelDia />
+          <p className="text-center">
+            <a href="/menu-del-dia" className="inline-flex items-center gap-2 font-bold text-sm tracking-wider uppercase text-amber-900 hover:text-amber-700 transition">
+              Más sobre el menú del día <ArrowRight size={16} />
+            </a>
+          </p>
         </div>
       </section>
 
