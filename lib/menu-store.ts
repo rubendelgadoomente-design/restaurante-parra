@@ -10,23 +10,49 @@ import type { MenuDia } from '@/lib/menu-del-dia'
 // Clave: "<restaurante>/<AAAA-MM-DD>".
 
 type Almacen = {
-  leer(clave: string): Promise<unknown | null>
+  leer(clave: string, ms?: number): Promise<unknown | null>
   guardar(clave: string, valor: unknown): Promise<void>
   borrar(clave: string): Promise<void>
 }
 
-const enNetlify = () => Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT || process.env.NETLIFY_DEV)
+const enNetlify = () =>
+  Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT || process.env.NETLIFY_DEV || process.env.SITE_ID)
+
+// Cada operación con el almacén tiene un tope de tiempo: si Netlify Blobs no responde,
+// se corta y se muestra el error en vez de dejar la página colgada 30 segundos.
+const TOPE_MS = 5000
+
+export class ErrorAlmacen extends Error {}
+
+function conTope<T>(p: Promise<T>, que: string, ms = TOPE_MS): Promise<T> {
+  let t: ReturnType<typeof setTimeout>
+  const tope = new Promise<never>((_, rechazar) => {
+    t = setTimeout(() => rechazar(new ErrorAlmacen(`El almacén de menús (Netlify Blobs) no responde al ${que}.`)), ms)
+  })
+  return Promise.race([p, tope]).finally(() => clearTimeout(t)) as Promise<T>
+}
+
+const textoError = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
+
+// fetch sin la caché de Next.js y con límite de tiempo por petición.
+const fetchSinCache: typeof fetch = (url, init) =>
+  fetch(url, { ...init, cache: 'no-store', signal: init?.signal ?? AbortSignal.timeout(5000) })
 
 async function almacen(): Promise<Almacen> {
   if (enNetlify()) {
-    const { getStore } = await import('@netlify/blobs')
-    const store = getStore({ name: 'menus-del-dia', consistency: 'strong' })
+    let store: import('@netlify/blobs').Store
+    try {
+      const { getStore } = await import('@netlify/blobs')
+      store = getStore({ name: 'menus-del-dia', fetch: fetchSinCache })
+    } catch (e) {
+      throw new ErrorAlmacen(`No se puede abrir el almacén de menús (${textoError(e)}).`)
+    }
     return {
-      leer: (k) => store.get(k, { type: 'json' }),
+      leer: (k, ms) => conTope(store.get(k, { type: 'json' }), 'leer', ms),
       guardar: async (k, v) => {
-        await store.setJSON(k, v)
+        await conTope(store.setJSON(k, v), 'guardar')
       },
-      borrar: (k) => store.delete(k),
+      borrar: (k) => conTope(store.delete(k), 'borrar'),
     }
   }
   const dir = path.join(process.cwd(), '.menus-locales')
@@ -63,6 +89,20 @@ export async function leerMenu(slug: string, fecha: string): Promise<MenuDia | n
   }
 }
 
+// Devuelve null si el almacén funciona, o el texto del error si no.
+export async function comprobarAlmacen(): Promise<string | null> {
+  try {
+    await (await almacen()).leer('comprobacion')
+    return null
+  } catch (e) {
+    console.error('[menu] almacén no disponible', e)
+    return e instanceof ErrorAlmacen ? e.message : `Error del almacén de menús: ${textoError(e)}`
+  }
+}
+
+export const mensajeErrorAlmacen = (e: unknown) =>
+  e instanceof ErrorAlmacen ? e.message : `Error del almacén de menús: ${textoError(e)}`
+
 export async function guardarMenu(menu: MenuDia): Promise<void> {
   await (await almacen()).guardar(claveMenu(menu.slug, menu.fecha), menu)
 }
@@ -84,13 +124,14 @@ export type ResultadoPin = 'ok' | 'mal' | 'bloqueado' | 'sin-configurar'
 export async function comprobarPin(slug: string, pin: unknown): Promise<ResultadoPin> {
   const esperado = process.env[`MENU_PIN_${slug.toUpperCase()}`]
   if (!esperado) return 'sin-configurar'
-  const a = await almacen()
-  const fallos = Number(((await a.leer(claveFallos(slug)).catch(() => null)) as number | null) || 0)
+  // El contador de intentos fallidos es "lo mejor posible": si el almacén falla, el PIN se comprueba igual.
+  const a = await almacen().catch(() => null)
+  const fallos = a ? Number(((await a.leer(claveFallos(slug), 2500).catch(() => null)) as number | null) || 0) : 0
   if (fallos >= MAX_FALLOS_HORA) return 'bloqueado'
   const h = (s: string) => createHash('sha256').update(s).digest()
   const ok = typeof pin === 'string' && timingSafeEqual(h(pin.trim()), h(esperado.trim()))
   if (ok) return 'ok'
-  await a.guardar(claveFallos(slug), fallos + 1).catch(() => {})
+  if (a) await a.guardar(claveFallos(slug), fallos + 1).catch(() => {})
   await new Promise((r) => setTimeout(r, 1200))
   return 'mal'
 }

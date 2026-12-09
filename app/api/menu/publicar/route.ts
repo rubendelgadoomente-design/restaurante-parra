@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { RESTAURANTES, esSlugValido, esFechaValida, limpiarBorrador, completarMenu, type MenuDia } from '@/lib/menu-del-dia'
-import { comprobarPin, mensajePin, guardarMenu, borrarMenu } from '@/lib/menu-store'
+import { comprobarPin, mensajePin, guardarMenu, borrarMenu, mensajeErrorAlmacen } from '@/lib/menu-store'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +38,12 @@ export async function POST(req: Request) {
   if (!limpio.ok) return NextResponse.json({ error: limpio.error }, { status: 400 })
 
   const menu: MenuDia = { ...completarMenu(limpio.borrador, RESTAURANTES[body.slug]), publicadoEn: new Date().toISOString() }
-  await guardarMenu(menu)
+  try {
+    await guardarMenu(menu)
+  } catch (e) {
+    console.error('[menu] no se pudo guardar', e)
+    return NextResponse.json({ error: `No se ha guardado. ${mensajeErrorAlmacen(e)}` }, { status: 503 })
+  }
   refrescarWeb()
   await avisarWebhook(menu)
   return NextResponse.json({ ok: true, menu })
@@ -51,7 +56,12 @@ export async function DELETE(req: Request) {
   const r = await comprobarPin(body.slug, body.pin)
   if (r !== 'ok') return NextResponse.json({ error: mensajePin[r].error }, { status: mensajePin[r].status })
   if (!esFechaValida(body.fecha)) return NextResponse.json({ error: 'Fecha no válida.' }, { status: 400 })
-  await borrarMenu(body.slug, body.fecha)
+  try {
+    await borrarMenu(body.slug, body.fecha)
+  } catch (e) {
+    console.error('[menu] no se pudo borrar', e)
+    return NextResponse.json({ error: `No se ha quitado. ${mensajeErrorAlmacen(e)}` }, { status: 503 })
+  }
   refrescarWeb()
   return NextResponse.json({ ok: true })
 }

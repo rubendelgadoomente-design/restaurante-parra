@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { esSlugValido, fechaHoyMadrid } from '@/lib/menu-del-dia'
-import { comprobarPin, mensajePin, leerMenu } from '@/lib/menu-store'
+import { comprobarPin, mensajePin, leerMenu, comprobarAlmacen } from '@/lib/menu-store'
 import { iaDisponible } from '@/lib/menu-extraer'
 
 export const dynamic = 'force-dynamic'
@@ -12,5 +12,7 @@ export async function POST(req: Request) {
   const r = await comprobarPin(slug, pin)
   if (r !== 'ok') return NextResponse.json({ error: mensajePin[r].error }, { status: mensajePin[r].status })
   const hoy = fechaHoyMadrid()
-  return NextResponse.json({ ok: true, hoy, menuHoy: await leerMenu(slug, hoy), fotos: iaDisponible() })
+  const errorAlmacen = await comprobarAlmacen()
+  const menuHoy = errorAlmacen ? null : await leerMenu(slug, hoy)
+  return NextResponse.json({ ok: true, hoy, menuHoy, fotos: iaDisponible(), errorAlmacen })
 }

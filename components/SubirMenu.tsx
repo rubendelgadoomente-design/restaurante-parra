@@ -36,6 +36,24 @@ const vacio = (r: Restaurante, fecha: string): BorradorMenu => ({
   notas: [r.notaHabitual],
 })
 
+// Lee la respuesta del servidor y, si falla, devuelve el error real (también si no es JSON).
+async function leerRespuesta(res: Response) {
+  const texto = await res.text()
+  let d: { error?: string; [k: string]: unknown } = {}
+  try {
+    d = JSON.parse(texto)
+  } catch {}
+  if (!res.ok) {
+    const detalle =
+      d.error ||
+      (res.status === 502 || res.status === 504
+        ? 'El servidor ha tardado demasiado en responder.'
+        : texto.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || res.statusText)
+    throw new Error(`${detalle} (error ${res.status})`)
+  }
+  return d as any // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
 const aLineas = (l: string[]) => l.join('\n')
 const deLineas = (t: string) => t.split('\n').map((s) => s.trim()).filter(Boolean)
 
@@ -49,6 +67,7 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
   const [hoy, setHoy] = useState(fechaHoyMadrid())
   const [menuHoy, setMenuHoy] = useState<MenuDia | null>(null)
   const [fotos, setFotos] = useState(false)
+  const [errorAlmacen, setErrorAlmacen] = useState<string | null>(null)
   const [borrador, setBorrador] = useState<BorradorMenu | null>(null)
   const [avisos, setAvisos] = useState<string[]>([])
   const [origen, setOrigen] = useState<'texto' | 'ia' | 'mano'>('texto')
@@ -67,12 +86,12 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pin: p, slug }),
       })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error || 'No se ha podido entrar.')
+      const d = await leerRespuesta(res)
       setPin(p)
       setHoy(d.hoy)
       setMenuHoy(d.menuHoy)
       setFotos(Boolean(d.fotos))
+      setErrorAlmacen((d.errorAlmacen as string) || null)
       try {
         if (recordar) localStorage.setItem(CLAVE_PIN(slug), p)
         else localStorage.removeItem(CLAVE_PIN(slug))
@@ -119,8 +138,7 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
       form.set('slug', slug)
       form.set('archivo', await reducirImagen(archivo))
       const res = await fetch('/api/menu/extraer', { method: 'POST', body: form })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error || 'No se ha podido leer el archivo.')
+      const d = await leerRespuesta(res)
       const { avisos: av, origen: o, ...b } = d.borrador
       if (!b.fecha) b.fecha = hoy
       abrirRevision(b, av || [], o)
@@ -151,8 +169,7 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pin, slug, menu: actual }),
       })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error || 'No se ha podido publicar.')
+      const d = await leerRespuesta(res)
       setPublicado(d.menu)
       if (d.menu.fecha === hoy) setMenuHoy(d.menu)
       setPaso('hecho')
@@ -173,8 +190,7 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pin, slug, fecha }),
       })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error || 'No se ha podido quitar.')
+      await leerRespuesta(res)
       if (fecha === hoy) setMenuHoy(null)
       setPublicado(null)
       setPaso('subir')
@@ -239,6 +255,14 @@ export default function SubirMenu({ restaurante }: { restaurante: Restaurante })
 
       {paso === 'subir' && (
         <div className="space-y-6">
+          {errorAlmacen && (
+            <div className="flex gap-2 rounded-md bg-red-50 border border-red-200 p-3 text-red-800 text-sm">
+              <AlertTriangle size={18} className="flex-shrink-0" />
+              <span>
+                Ahora mismo no se pueden guardar menús: {errorAlmacen} Avisa a Rubén con una captura de este mensaje.
+              </span>
+            </div>
+          )}
           <div className="rounded-md bg-white border border-zinc-200 p-4 text-sm">
             {menuHoy ? (
               <div className="flex items-start justify-between gap-3">
