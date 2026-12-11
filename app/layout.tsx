@@ -141,6 +141,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/cookies" className="hover:text-white">Política de cookies</a>
               <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
             </div>
+            <p className="max-w-6xl mx-auto px-4 mt-3 text-xs text-center md:text-left">
+              <a href="https://www.comerciantesmanzanares.es/comercios/restaurante-parra" target="_blank" rel="noopener" className="hover:text-white">
+                Socio de la Asociación de Comerciantes de Manzanares el Real
+              </a>
+            </p>
           </footer>
 
           {/* Barra inferior móvil */}
