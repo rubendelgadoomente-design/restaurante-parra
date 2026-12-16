@@ -86,12 +86,12 @@ export const CARTA_VINOS: GrupoVinos[] = [
     subgrupos: [
       {
         vinos: [
-          { zona: 'Rueda', nombre: 'Protos Cuvée Blanco Verdejo', botella: '19,20 €' }, // POR CONFIRMAR nombre y precio
-          { zona: 'Godello', nombre: 'Pondoria, criado sobre lías', botella: '24,20 €' }, // POR CONFIRMAR nombre
+          { zona: 'Rueda', nombre: 'Protos Cuvée Blanco Verdejo', botella: '19,20 €' }, // confirmado por Roni 16/12
+          { zona: 'Godello', nombre: 'Pandora, criado sobre lías', botella: '24,20 €' }, // nombre confirmado por Roni 16/12
           { zona: 'Albariño', nombre: 'Martín Códax 2020', botella: '21,90 €' },
           { zona: 'Rueda', nombre: 'José Pariente', botella: '22,00 €' },
           { zona: 'Albariño', nombre: 'Camiño do Rei', botella: '19,90 €', copa: '4,00 €' }, // POR CONFIRMAR nombre
-          { zona: 'Cigales', nombre: 'Rosado', botella: '16,50 €', copa: '3,60 €' }, // la carta pone "Rueda: Rosado Cigales": POR CONFIRMAR
+          { zona: 'Cigales', nombre: 'Rosado', botella: '16,50 €', copa: '3,60 €' }, // Roni 16/12: el rosado es de Cigales
           { zona: 'Rueda', nombre: 'Blanco Verdejo', botella: '16,50 €', copa: '3,60 €' },
         ],
       },
