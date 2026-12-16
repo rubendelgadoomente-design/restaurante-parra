@@ -38,7 +38,7 @@ export default async function CartaPage() {
           </div>
         )}
 
-        {/* Nuestros imprescindibles (lib/destacados.ts). La foto solo aparece si el plato tiene imagen. */}
+        {/* Nuestros imprescindibles (lib/destacados.ts). Primero los que tienen foto; los demás, como tarjetas de texto. */}
         {PLATOS_DESTACADOS.length > 0 && (
           <section className="space-y-6">
             <div className="text-center space-y-1">
@@ -49,25 +49,21 @@ export default async function CartaPage() {
                 Los platos que definen nuestra cocina en Manzanares el Real
               </p>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-              {PLATOS_DESTACADOS.map((plato, idx) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {PLATOS_DESTACADOS.filter((p) => p.imagen).map((plato) => (
                 <div
-                  key={idx}
+                  key={plato.nombre}
                   className="bg-white rounded-lg border border-gray-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
                 >
-                  {plato.imagen ? (
-                    <div className="relative h-44 w-full bg-zinc-100">
-                      <Image
-                        src={plato.imagen}
-                        alt={plato.nombre}
-                        fill
-                        sizes="(max-width: 768px) 50vw, 33vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="h-1 w-full bg-amber-500" />
-                  )}
+                  <div className="relative h-44 md:h-52 w-full bg-zinc-100">
+                    <Image
+                      src={plato.imagen!}
+                      alt={plato.nombre}
+                      fill
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
                     <div>
                       <h3 className="font-serif font-bold text-base text-zinc-900">{plato.nombre}</h3>
@@ -75,13 +71,28 @@ export default async function CartaPage() {
                         <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{plato.descripcion}</p>
                       )}
                     </div>
-                    <div className="font-serif font-bold text-amber-950 text-sm">
-                      {plato.precio}
-                    </div>
+                    <div className="font-serif font-bold text-amber-950 text-sm">{plato.precio}</div>
                   </div>
                 </div>
               ))}
             </div>
+            {/* Destacados sin foto: tarjetas de texto debajo, sin hueco gris. */}
+            {PLATOS_DESTACADOS.some((p) => !p.imagen) && (
+              <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+                {PLATOS_DESTACADOS.filter((p) => !p.imagen).map((plato) => (
+                  <div
+                    key={plato.nombre}
+                    className="bg-white rounded-lg border border-gray-200/80 border-l-4 border-l-amber-500 shadow-sm p-4 flex items-baseline justify-between gap-4"
+                  >
+                    <div>
+                      <h3 className="font-serif font-bold text-base text-zinc-900">{plato.nombre}</h3>
+                      {plato.descripcion && <p className="text-xs text-zinc-500 mt-1">{plato.descripcion}</p>}
+                    </div>
+                    <div className="font-serif font-bold text-amber-950 text-sm whitespace-nowrap">{plato.precio}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

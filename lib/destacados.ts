@@ -8,7 +8,8 @@ export type PlatoDestacado = {
 
 // Platos estrella elegidos por el dueño (24/10/2026) para la franja "Nuestros imprescindibles" de /carta.
 // Precios de la carta copiada el 19/10/2026: si cambian en la carta, cambiarlos también aquí.
-// Fotos reales en /public/img/platos/ (enviadas por Roni el 06/11/2026). Sin foto aún: solomillo/entrecot.
+// Fotos reales en /public/img/platos/ (enviadas por Roni el 06/11/2026). Solo llevan foto las 4 mejores
+// (decisión 16/12/2026); el rabo de toro y el solomillo/entrecot se muestran sin foto.
 export const PLATOS_DESTACADOS: PlatoDestacado[] = [
   {
     nombre: 'Paletilla de lechazo asada',
@@ -20,7 +21,6 @@ export const PLATOS_DESTACADOS: PlatoDestacado[] = [
     nombre: 'Rabo de toro estofado al vino tinto',
     descripcion: 'Guiso lento de la casa.',
     precio: '25,50 €',
-    imagen: '/img/platos/rabo-de-toro.webp',
   },
   {
     nombre: 'Chuletón de vaca madurada',
