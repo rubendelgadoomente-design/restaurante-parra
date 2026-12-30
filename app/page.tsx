@@ -7,6 +7,9 @@ import MenuDelDia from '@/components/MenuDelDia'
 
 // La portada enseña el menú del día: se regenera al publicarlo y, como mucho, cada 5 minutos.
 export const revalidate = 300
+// Página estática (ISR) aunque lea el menú de Netlify Blobs sin caché: sin esto, Next.js la
+// pasa a dinámica al regenerarla y Netlify devuelve un error 500.
+export const dynamic = 'force-static'
 
 export default function Home() {
   return (
